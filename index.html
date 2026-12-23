@@ -7,123 +7,271 @@
 <title>TradingPro</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#edf2ff;font-family:Arial,sans-serif}
-header{padding:20px;border-bottom:1px solid #263047;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#62d5ff}
-.status{font-size:12px;color:#5ee0a0}
-main{max-width:1050px;margin:auto;padding:18px}
-h2{font-size:19px}
-.card{background:#141d31;border:1px solid #293650;border-radius:14px;padding:16px;margin:14px 0}
-.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.price{font-size:30px;font-weight:bold;margin:12px 0}
-.green{color:#5ee0a0}
-.muted{color:#98a8c5;font-size:13px}
-select,button{background:#202d46;color:white;border:1px solid #394b69;padding:11px;border-radius:9px}
+body{margin:0;background:#0b0e11;color:#eaecef;font-family:Arial,sans-serif;font-size:14px}
+header{height:62px;border-bottom:1px solid #252a31;display:flex;align-items:center;padding:0 20px;gap:30px}
+.logo{font-size:23px;font-weight:bold;color:#f0b90b}
+nav{display:flex;gap:22px;color:#aeb4bc}
+nav span:first-child{color:#f0b90b}
+.status{margin-left:auto;color:#0ecb81;font-size:12px}
+main{max-width:1500px;margin:auto;padding:18px}
+h2{font-size:16px;margin:0 0 16px}
+h3{font-size:14px;margin:0 0 12px}
+.muted{color:#848e9c}
+.green{color:#0ecb81}
+.red{color:#f6465d}
+.yellow{color:#f0b90b}
+.top{display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:10px 0 20px}
+.big{font-size:27px;font-weight:bold;margin:7px 0}
+.small{font-size:12px;color:#848e9c}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}
+.panel{background:#15191e;border:1px solid #252a31;border-radius:5px;padding:15px;margin-bottom:12px;min-width:0}
+.chart-head{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,select,input{background:#202630;color:#eaecef;border:1px solid #343b45;border-radius:4px;padding:9px;font-size:13px}
 button{cursor:pointer}
-button.active{background:#176b86;border-color:#62d5ff}
-.chart{height:220px;width:100%;display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-input{width:100%;padding:12px;background:#0d1628;color:white;border:1px solid #394b69;border-radius:9px;margin:8px 0}
-footer{text-align:center;color:#73829d;padding:25px;font-size:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:12px}.price{font-size:26px}}
+button:hover{border-color:#f0b90b}
+.active{color:#f0b90b;border-color:#f0b90b}
+.chart{width:100%;height:280px;display:block;background:#15191e}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tradebox{background:#15191e;border:1px solid #252a31;padding:14px;border-radius:5px}
+.tradebox input{width:100%;margin:7px 0 12px}
+.buy,.sell{width:100%;border:0;color:#fff;font-weight:bold;padding:12px}
+.buy{background:#0ecb81}
+.sell{background:#f6465d}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:right;padding:8px 3px}
+td:first-child,th:first-child{text-align:left}
+th{color:#848e9c;font-weight:normal}
+.market{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #252a31}
+.tabs{display:flex;gap:18px;margin-bottom:15px;color:#848e9c}
+.tabs span:first-child{color:#f0b90b}
+footer{text-align:center;padding:22px;color:#59616d;font-size:12px}
+@media(max-width:800px){
+header{padding:0 12px;gap:12px}
+nav{gap:12px;font-size:12px}
+main{padding:10px}
+.layout{grid-template-columns:1fr}
+.chart{height:220px}
+}
+@media(max-width:480px){
+header{height:55px}
+.logo{font-size:20px}
+nav span:nth-child(n+3){display:none}
+.top{gap:15px}
+.big{font-size:23px}
+.trade-grid{gap:8px}
+.panel{padding:11px}
+}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">TradingPro</div>
-<div class="status">● DEMO MODE</div>
+<nav>
+<span>Рынки</span>
+<span>Торговля</span>
+<span>Spot</span>
+<span>Futures</span>
+</nav>
+<div class="status">● DEMO</div>
 </header>
+
 <main>
-<div class="card">
-<div class="row">
+<section class="top">
 <div>
 <div class="muted">Торговая пара</div>
 <select id="pair">
-<option>BTCUSDT</option>
-<option>ETHUSDT</option>
-<option>BNBUSDT</option>
-<option>SOLUSDT</option>
+<option value="BTCUSDT">BTC/USDT</option>
+<option value="ETHUSDT">ETH/USDT</option>
+<option value="BNBUSDT">BNB/USDT</option>
+<option value="SOLUSDT">SOL/USDT</option>
 </select>
 </div>
 <div>
-<div class="muted">Таймфрейм</div>
-<select id="timeframe">
-<option>1m</option><option>5m</option><option>15m</option>
-<option>1h</option><option>4h</option><option>1d</option>
-</select>
+<div class="small">Последняя цена · DEMO</div>
+<div class="big" id="price">87,500.00</div>
+<div class="green">+1.25%</div>
 </div>
+<div>
+<div class="small">24ч максимум</div>
+<strong id="high">88,200.00</strong>
 </div>
-<div class="muted" style="margin-top:18px">Текущая цена (демо)</div>
-<div class="price" id="price">Загрузка...</div>
-<div class="green" id="change">Данные будут подключены позже</div>
+<div>
+<div class="small">24ч минимум</div>
+<strong id="low">86,400.00</strong>
 </div>
+<div>
+<div class="small">Объём 24ч</div>
+<strong>1,245 BTC</strong>
+</div>
+</section>
 
-<div class="card">
-<div class="row"><h2>График рынка</h2><span class="muted">Демонстрационный</span></div>
-<svg class="chart" viewBox="0 0 700 220" preserveAspectRatio="none">
-<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-<stop offset="0%" stop-color="#36c8eb" stop-opacity=".3"/>
-<stop offset="100%" stop-color="#36c8eb" stop-opacity="0"/>
-</linearGradient></defs>
-<path d="M0 150 L45 130 L90 145 L135 95 L180 115 L225 80 L270 110 L315 65 L360 90 L405 50 L450 85 L495 45 L540 70 L585 35 L630 55 L700 20 L700 220 L0 220Z" fill="url(#fill)"/>
-<path d="M0 150 L45 130 L90 145 L135 95 L180 115 L225 80 L270 110 L315 65 L360 90 L405 50 L450 85 L495 45 L540 70 L585 35 L630 55 L700 20" fill="none" stroke="#36c8eb" stroke-width="3"/>
+<div class="layout">
+<div>
+<section class="panel">
+<div class="chart-head">
+<strong id="chartPair">BTC/USDT</strong>
+<div class="tabs" id="frames">
+<span data-frame="1m">1м</span>
+<span data-frame="5m">5м</span>
+<span data-frame="15m">15м</span>
+<span data-frame="1h">1ч</span>
+<span data-frame="4h">4ч</span>
+<span data-frame="1d">1д</span>
+</div>
+<span class="muted">Свечной график · DEMO</span>
+</div>
+<svg class="chart" viewBox="0 0 700 280" preserveAspectRatio="none">
+<g stroke="#252a31" stroke-width="1">
+<path d="M0 40H700 M0 90H700 M0 140H700 M0 190H700 M0 240H700"/>
+</g>
+<g id="candles"></g>
+<g fill="#848e9c" font-size="11">
+<text x="5" y="15">Демонстрационные свечи</text>
+<text x="5" y="270">TradingPro</text>
+</g>
 </svg>
+<div class="small">График пока демонстрационный. Реальные свечи подключим на следующем этапе.</div>
+</section>
+
+<section class="panel">
+<h2>Торговля</h2>
+<div class="trade-grid">
+<div class="tradebox">
+<h3 class="green">Купить</h3>
+<div class="small">Сумма (USDT)</div>
+<input id="buyAmount" type="number" value="100" min="1">
+<button class="buy" onclick="makeTrade('BUY')">Купить</button>
+</div>
+<div class="tradebox">
+<h3 class="red">Продать</h3>
+<div class="small">Сумма (USDT)</div>
+<input id="sellAmount" type="number" value="100" min="1">
+<button class="sell" onclick="makeTrade('SELL')">Продать</button>
+</div>
+</div>
+<p class="small" id="tradeMessage">Демо-режим. Реальные деньги не используются.</p>
+</section>
+
+<section class="panel">
+<h2>Открытые ордера · История</h2>
+<div id="history" class="muted">Пока нет демо-сделок.</div>
+</section>
 </div>
 
-<div class="grid">
-<div class="card">
-<h2>Ручная торговля</h2>
-<div class="muted">Сумма сделки (USDT)</div>
-<input type="number" id="amount" value="100" min="1">
-<div class="row">
-<button class="active" onclick="trade('BUY')">КУПИТЬ</button>
-<button onclick="trade('SELL')">ПРОДАТЬ</button>
-</div>
-<p class="muted" id="tradeStatus">Демо-сделки, без реальных денег.</p>
-</div>
-<div class="card">
-<h2>Автоматический бот</h2>
-<p class="muted">Автоматическая торговля пока отключена.</p>
-<button onclick="alert('Сначала настроим стратегию и риск-контроль.')">Настроить бота</button>
-</div>
-</div>
+<aside>
+<section class="panel">
+<h2>Стакан заявок</h2>
+<table>
+<thead><tr><th>Цена (USDT)</th><th>Объём</th></tr></thead>
+<tbody id="orderBook">
+<tr><td class="red">87,510.00</td><td>0.245</td></tr>
+<tr><td class="red">87,505.00</td><td>0.125</td></tr>
+<tr><td class="red">87,502.00</td><td>0.310</td></tr>
+<tr><td class="green">87,498.00</td><td>0.180</td></tr>
+<tr><td class="green">87,495.00</td><td>0.420</td></tr>
+<tr><td class="green">87,490.00</td><td>0.215</td></tr>
+</tbody>
+</table>
+</section>
 
-<div class="card">
-<h2>Аналитика</h2>
-<div class="row">
-<div><div class="muted">RSI</div><strong>—</strong></div>
-<div><div class="muted">MACD</div><strong>—</strong></div>
-<div><div class="muted">Тренд</div><strong>Ожидание данных</strong></div>
-</div>
-</div>
+<section class="panel">
+<h2>Последние сделки</h2>
+<table>
+<thead><tr><th>Цена</th><th>Объём</th></tr></thead>
+<tbody>
+<tr><td class="green">87,500.00</td><td>0.025</td></tr>
+<tr><td class="red">87,498.00</td><td>0.018</td></tr>
+<tr><td class="green">87,502.00</td><td>0.041</td></tr>
+<tr><td class="green">87,505.00</td><td>0.012</td></tr>
+</tbody>
+</table>
+</section>
 
-<div class="card">
-<h2>История демо-сделок</h2>
-<div id="history" class="muted">Пока сделок нет.</div>
+<section class="panel">
+<h2>Рыночная аналитика</h2>
+<div class="market"><span class="muted">RSI</span><strong>—</strong></div>
+<div class="market"><span class="muted">MACD</span><strong>—</strong></div>
+<div class="market"><span class="muted">EMA</span><strong>—</strong></div>
+<div class="market"><span class="muted">Тренд</span><strong>Ожидание</strong></div>
+</section>
+
+<section class="panel">
+<h2>Автобот</h2>
+<p class="muted">Автоматическая торговля отключена.</p>
+<button onclick="alert('Настройку бота добавим на отдельном этапе.')">Настроить бота</button>
+</section>
+</aside>
 </div>
 </main>
-<footer>TradingPro · Первая демонстрационная версия · Реальная торговля отключена</footer>
+<footer>TradingPro © 2026 · Независимая демонстрационная платформа</footer>
+
 <script>
 const prices={BTCUSDT:87500,ETHUSDT:2950,BNBUSDT:850,SOLUSDT:125};
-let currentPrice=prices.BTCUSDT;
+const pairNames={BTCUSDT:'BTC/USDT',ETHUSDT:'ETH/USDT',BNBUSDT:'BNB/USDT',SOLUSDT:'SOL/USDT'};
 const pair=document.getElementById('pair');
-function updatePrice(){
-currentPrice=prices[pair.value];
-document.getElementById('price').textContent=
-'$'+currentPrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let selectedFrame='1m';
+
+function drawCandles(){
+const group=document.getElementById('candles');
+group.innerHTML='';
+let value=140;
+for(let i=0;i<42;i++){
+let move=(Math.random()-.48)*28;
+let next=value+move;
+let x=10+i*16;
+let y=Math.min(value,next);
+let h=Math.max(3,Math.abs(move));
+let color=next>=value?'#0ecb81':'#f6465d';
+let wick=document.createElementNS('http://www.w3.org/2000/svg','line');
+wick.setAttribute('x1',x+4);wick.setAttribute('x2',x+4);
+wick.setAttribute('y1',y-9);wick.setAttribute('y2',y+h+9);
+wick.setAttribute('stroke',color);
+group.appendChild(wick);
+let candle=document.createElementNS('http://www.w3.org/2000/svg','rect');
+candle.setAttribute('x',x);candle.setAttribute('y',y);
+candle.setAttribute('width',8);candle.setAttribute('height',h);
+candle.setAttribute('fill',color);
+group.appendChild(candle);
+value=next;
 }
-pair.addEventListener('change',updatePrice);
-function trade(side){
-const amount=Number(document.getElementById('amount').value);
-if(!Number.isFinite(amount)||amount<=0){alert('Введите корректную сумму');return;}
-const entry=document.createElement('p');
-entry.textContent=side+' · '+pair.value+' · '+amount+' USDT · DEMO';
-const history=document.getElementById('history');
-if(history.textContent==='Пока сделок нет.')history.textContent='';
-history.prepend(entry);
-document.getElementById('tradeStatus').textContent='Демо-операция записана. Реальный ордер не отправлялся.';
 }
-updatePrice();
+
+function updatePair(){
+let symbol=pair.value;
+document.getElementById('price').textContent=prices[symbol].toLocaleString('en-US',{minimumFractionDigits:2});
+document.getElementById('chartPair').textContent=pairNames[symbol];
+document.getElementById('high').textContent=(prices[symbol]*1.008).toLocaleString('en-US');
+document.getElementById('low').textContent=(prices[symbol]*.988).toLocaleString('en-US');
+drawCandles();
+}
+pair.addEventListener('change',updatePair);
+
+document.querySelectorAll('#frames span').forEach(el=>{
+el.addEventListener('click',()=>{
+document.querySelectorAll('#frames span').forEach(x=>x.classList.remove('yellow'));
+el.classList.add('yellow');
+selectedFrame=el.dataset.frame;
+drawCandles();
+});
+});
+
+function makeTrade(side){
+let input=document.getElementById(side==='BUY'?'buyAmount':'sellAmount');
+let amount=Number(input.value);
+if(!Number.isFinite(amount)||amount<=0){
+alert('Введите корректную сумму');
+return;
+}
+let row=document.createElement('p');
+row.textContent=side+' · '+pairNames[pair.value]+' · '+amount+' USDT · DEMO';
+row.className=side==='BUY'?'green':'red';
+let history=document.getElementById('history');
+if(history.textContent==='Пока нет демо-сделок.')history.textContent='';
+history.prepend(row);
+document.getElementById('tradeMessage').textContent='Демо-операция записана. Реальный ордер не отправлялся.';
+}
+drawCandles();
+updatePair();
 </script>
 </body>
 </html>
