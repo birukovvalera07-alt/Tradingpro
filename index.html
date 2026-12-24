@@ -117,6 +117,37 @@ header{padding:14px}
 <div id="analysisDetails" class="muted" style="margin-top:12px"></div>
 <p class="muted">BUY / SELL / HOLD — аналитические сигналы, а не гарантия прибыли.</p>
 </section>
+<section class="panel" id="backtestPanel">
+ <h2>Историческое тестирование · Backtesting</h2>
+
+ <p class="muted">Проверка стратегии на исторических данных Binance без реальных сделок.</p>
+
+ <div class="grid">
+  <label>Начальный баланс (USDT)
+   <input id="btBalance" type="number" value="1000">
+  </label>
+  <label>Комиссия (%)
+   <input id="btFee" type="number" value="0.1" step="0.01">
+  </label>
+  <label>Риск на сделку (%)
+   <input id="btRisk" type="number" value="1" step="0.1">
+  </label>
+ </div>
+
+ <button id="runBacktest" class="active">Запустить тестирование</button>
+
+ <div id="btStatus" class="muted">Ожидание запуска...</div>
+
+ <div class="grid">
+  <div><div class="muted">Всего сделок</div><div id="btTrades">—</div></div>
+  <div><div class="muted">Успешных сделок</div><div id="btWinRate">—</div></div>
+  <div><div class="muted">Прибыль / убыток</div><div id="btProfit">—</div></div>
+  <div><div class="muted">Макс. просадка</div><div id="btDrawdown">—</div></div>
+ </div>
+
+ <div id="btDetails" class="muted"></div>
+</section>
+
 
 <div class="grid">
 <section class="panel">
@@ -316,9 +347,108 @@ function analyze(){
   (rsi>70?' · Перекупленность':rsi<30?' · Перепроданность':' · Нейтральная зона')+
   '<br>MACD: '+(m>s?'Положительный импульс':'Отрицательный импульс')+
   '<br>Нейтральных показаний: '+neutral;
+}  
+
+function runBacktest(){
+ const balanceStart=+$('btBalance').value;
+ const fee=+$('btFee').value/100;
+ const allocation=+$('btRisk').value/100;
+
+ if(balanceStart<=0||fee<0||allocation<=0||allocation>1){
+  $('btStatus').textContent='Проверь настройки тестирования';
+  return;
+ }
+
+ if(candles.length<250){
+  $('btStatus').textContent='Недостаточно исторических данных';
+  return;
+ }
+
+ let balance=balanceStart;
+ let peak=balance;
+ let maxDrawdown=0;
+ let position=null;
+ let wins=0,losses=0,trades=0;
+
+ for(let i=200;i<candles.length;i++){
+  const history=candles.slice(0,i+1);
+  const closes=history.map(c=>c.close);
+
+  const e20=EMA(closes,20).at(-1).value;
+  const e50=EMA(closes,50).at(-1).value;
+  const e200=EMA(closes,200).at(-1).value;
+  const rsi=RSI(closes).at(-1).value;
+  const macd=MACD(closes);
+
+  if(!macd.line.length||!macd.sig.length||!macd.hist.length)continue;
+
+  const m=macd.line.at(-1).value;
+  const s=macd.sig.at(-1).value;
+  const h=macd.hist.at(-1).value;
+  const price=closes.at(-1);
+
+  const votes=[
+   price>e200?1:-1,
+   e20>e50?1:-1,
+   rsi<30?1:rsi>70?-1:0,
+   m>s?1:-1,
+   h>0?1:-1
+  ];
+
+  const positive=votes.filter(x=>x===1).length;
+  const negative=votes.filter(x=>x===-1).length;
+
+  const signal=positive>=4?'BUY':negative>=4?'SELL':'HOLD';
+
+  if(signal==='BUY'&&!position){
+   const amount=balance*allocation;
+   const qty=(amount*(1-fee))/price;
+   position={qty,buyPrice:price,cost:amount};
+   balance-=amount;
+  }
+
+  else if(signal==='SELL'&&position){
+   const proceeds=position.qty*price*(1-fee);
+   const profit=proceeds-position.cost;
+   balance+=proceeds;
+   trades++;
+   if(profit>0)wins++;
+   else losses++;
+   position=null;
+  }
+
+  const equity=balance+(position?position.qty*price:0);
+  peak=Math.max(peak,equity);
+  const drawdown=(peak-equity)/peak*100;
+  maxDrawdown=Math.max(maxDrawdown,drawdown);
+ }
+
+ if(position){
+  const lastPrice=candles.at(-1).close;
+  const proceeds=position.qty*lastPrice*(1-fee);
+  const profit=proceeds-position.cost;
+  balance+=proceeds;
+  trades++;
+  if(profit>0)wins++;
+  else losses++;
+ }
+
+ const net=balance-balanceStart;
+ const winRate=trades?wins/trades*100:0;
+
+ $('btTrades').textContent=trades;
+ $('btWinRate').textContent=winRate.toFixed(2)+'%';
+ $('btProfit').textContent=(net>=0?'+':'')+net.toFixed(2)+' USDT';
+ $('btProfit').style.color=net>=0?'#39d6a2':'#ff657b';
+ $('btDrawdown').textContent=maxDrawdown.toFixed(2)+'%';
+ $('btStatus').textContent='Тест завершён · '+currentSymbol+' · '+currentInterval;
+ $('btDetails').textContent=
+  'Прибыльных: '+wins+' · Убыточных: '+losses+
+  ' · Начальный баланс: '+balanceStart.toFixed(2)+
+  ' USDT · Конечный баланс: '+balance.toFixed(2)+' USDT';
 }
 
-function updateIndicators(){
+ function updateIndicators(){
  const close=candles.map(c=>c.close);
  const e20=EMA(close,20),e50=EMA(close,50),e200=EMA(close,200);
  series.e20.setData(showEMA[20]?e20:[]);
@@ -437,7 +567,8 @@ function connectSocket(){
 }
 
 $('search').addEventListener('input',renderSymbols);
-$('symbol').addEventListener('change',()=>{
+$('runBacktest').addEventListener('click',runBacktest);
+ $('symbol').addEventListener('change',()=>{
  currentSymbol=$('symbol').value;loadMarket();
 });
 $('timeframe').addEventListener('change',()=>{
