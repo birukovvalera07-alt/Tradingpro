@@ -199,7 +199,12 @@ function init(){
 
  charts.rsi=createChart('rsiChart',190);
  series.rsi=charts.rsi.addLineSeries({color:'#bd8cff',lineWidth:2});
- charts.rsi.applyOptions({rightPriceScale:{autoScale:false,scaleMargins:{top:0.05,bottom:0.05}}});
+ charts.rsi.applyOptions({
+ rightPriceScale:{
+  autoScale:true,
+  scaleMargins:{top:0.05,bottom:0.05}
+ }
+});
  series.rsi.createPriceLine({price:70,color:'#ff657b',lineStyle:2,title:'70'});
  series.rsi.createPriceLine({price:30,color:'#39d6a2',lineStyle:2,title:'30'});
 
