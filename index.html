@@ -164,11 +164,11 @@ header{padding:14px}
     <th>№</th>
     <th>Покупка</th>
     <th>Продажа</th>
-    <th>Результат</th>
+    <th>Результат</th><th>Причина закрытия</th>
    </tr>
   </thead>
   <tbody id="btHistory">
-   <tr><td colspan="4">Запусти тестирование</td></tr>
+   <tr><td colspan="5">Запусти тестирование</td></tr>
   </tbody>
  </table>
 </div>
@@ -378,10 +378,22 @@ function analyze(){
 
 function runBacktest(){
  const balanceStart=+$('btBalance').value;
- const fee=+$('btFee').value/100;
- const allocation=+$('btRisk').value/100;
-
- if(balanceStart<=0||fee<0||allocation<=0||allocation>1){
+const fee=+$('btFee').value/100;
+const allocation=+$('btRisk').value/100;
+const stopLoss=+$('btStopLoss').value/100;
+const takeProfit=+$('btTakeProfit').value/100;
+if(
+ balanceStart<=0||
+ fee<0||
+ allocation<=0||
+ allocation>1||
+ stopLoss<=0||
+ stopLoss>=1||
+ takeProfit<=0
+){
+ $('btStatus').textContent='Проверь настройки тестирования';
+ return;
+}
   $('btStatus').textContent='Проверь настройки тестирования';
   return;
  }
@@ -398,7 +410,7 @@ function runBacktest(){
  let wins=0,losses=0,trades=0;
  let historyTrades=[];
 
- function closePosition(price){
+ function closePosition(price,reason){
   const proceeds=position.qty*price*(1-fee);
   const profit=proceeds-position.cost;
 
@@ -411,11 +423,12 @@ function runBacktest(){
   historyTrades.push({
    buy:position.buyPrice,
    sell:price,
-   profit:profit
+   profit:profit,
+   reason:reason
   });
 
   position=null;
- }
+}
 
  for(let i=200;i<candles.length;i++){
   const history=candles.slice(0,i+1);
@@ -445,25 +458,36 @@ function runBacktest(){
   const positive=votes.filter(x=>x===1).length;
   const negative=votes.filter(x=>x===-1).length;
 
-  const signal=positive>=4?'BUY':negative>=4?'SELL':'HOLD';
+const signal=positive>=4?'BUY':negative>=4?'SELL':'HOLD';
 
-  if(signal==='BUY'&&!position){
-   const amount=balance*allocation;
-   const qty=(amount*(1-fee))/price;
+const candle=history.at(-1);
 
-   position={
-    qty:qty,
-    buyPrice:price,
-    cost:amount
-   };
+if(position){
+ const stopPrice=position.buyPrice*(1-stopLoss);
+ const takePrice=position.buyPrice*(1+takeProfit);
 
-   balance-=amount;
-  }
+ if(candle.low<=stopPrice){
+  closePosition(stopPrice,'Stop-Loss');
+ }
+ else if(candle.high>=takePrice){
+  closePosition(takePrice,'Take-Profit');
+ }
+ else if(signal==='SELL'){
+  closePosition(price,'Signal SELL');
+ }
+}
+else if(signal==='BUY'){
+ const amount=balance*allocation;
+ const qty=(amount*(1-fee))/price;
 
-  else if(signal==='SELL'&&position){
-   closePosition(price);
-  }
+ position={
+  qty:qty,
+  buyPrice:price,
+  cost:amount
+ };
 
+ balance-=amount;
+}
   const equity=balance+(position?position.qty*price:0);
   peak=Math.max(peak,equity);
 
@@ -471,10 +495,9 @@ function runBacktest(){
   maxDrawdown=Math.max(maxDrawdown,drawdown);
  }
 
- if(position){
-  closePosition(candles.at(-1).close);
- }
-
+if(position){
+  closePosition(candles.at(-1).close,'Конец теста');
+}
  const net=balance-balanceStart;
  const winRate=trades?wins/trades*100:0;
 
@@ -503,7 +526,7 @@ function runBacktest(){
 
  if(historyTrades.length===0){
   table.innerHTML=
-   '<tr><td colspan="4">Сделок не найдено</td></tr>';
+   '<tr><td colspan="5">Сделок не найдено</td></tr>';
   return;
  }
 
@@ -514,7 +537,7 @@ function runBacktest(){
    <td>${fmt(trade.sell)}</td>
    <td style="color:${trade.profit>=0?'#39d6a2':'#ff657b'}">
     ${trade.profit>=0?'+':''}${trade.profit.toFixed(4)} USDT
-   </td>
+   </td><td>${trade.reason}</td>
   </tr>
  `).join('');
 }
