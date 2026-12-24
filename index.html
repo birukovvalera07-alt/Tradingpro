@@ -3,56 +3,59 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TradingPro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradingPro 2.0</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#e8edf7;font-family:Arial,sans-serif}
-header{padding:18px 22px;background:#111a2e;border-bottom:1px solid #26334b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:24px;font-weight:bold;color:#56d6bd}
-.status{font-size:12px;color:#a4b2c9}
-main{max-width:1450px;margin:auto;padding:18px}
-.panel{background:#121c30;border:1px solid #263550;border-radius:12px;padding:16px;margin-bottom:16px}
+header{padding:18px 22px;background:#111a2e;border-bottom:1px solid #26334b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.logo{font-size:25px;font-weight:bold;color:#56d6bd}
+.status{font-size:12px;color:#39d6a2}
+main{max-width:1450px;margin:auto;padding:16px}
+.panel{background:#121c30;border:1px solid #263550;border-radius:12px;padding:16px;margin-bottom:15px}
 h2{font-size:16px;margin:0 0 14px}
-.controls{display:flex;gap:10px;flex-wrap:wrap}
-input,select,button{background:#1b2942;color:#fff;border:1px solid #344968;border-radius:7px;padding:10px;font-size:14px}
+.controls{display:flex;gap:9px;flex-wrap:wrap}
+input,select,button{background:#1b2942;color:white;border:1px solid #344968;border-radius:7px;padding:10px;font-size:14px;min-width:0}
 button{cursor:pointer}
-button.active{background:#176b64;border-color:#36bba8}
+button.active{background:#176b64;border-color:#56d6bd}
 button:hover{border-color:#56d6bd}
-#price{font-size:30px;font-weight:bold;margin:8px 0}
-#change{font-size:14px}
-.green{color:#39d6a2}
-.red{color:#ff657b}
-#chart{height:440px;width:100%}
+#price{font-size:30px;font-weight:bold;margin:12px 0}
+.green{color:#39d6a2}.red{color:#ff657b}
+.chart{height:350px;width:100%}
+.smallchart{height:190px;width:100%}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:#1a2740;padding:13px;border-radius:8px;min-width:0}
-.stat small{color:#9eacc3;display:block;margin-bottom:7px}
-.stat strong{font-size:15px;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.result{font-size:20px;font-weight:bold;margin-top:15px}
+.stat small{display:block;color:#9eacc3;margin-bottom:8px}
+.stat strong{overflow-wrap:anywhere;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.result{font-size:19px;font-weight:bold;margin-top:14px}
+.signal{font-size:22px;font-weight:bold;margin:10px 0}
+.score{font-size:32px;font-weight:bold;color:#56d6bd}
+.muted{font-size:12px;color:#9eacc3;line-height:1.6}
 footer{text-align:center;color:#71819c;padding:20px;font-size:12px}
 @media(max-width:700px){
-main{padding:10px}
+main{padding:9px}
 header{padding:14px}
-#chart{height:340px}
 .stats{grid-template-columns:repeat(2,1fr)}
 .grid{grid-template-columns:1fr}
+.chart{height:300px}
+.smallchart{height:180px}
 #price{font-size:25px}
 }
 </style>
 </head>
 <body>
 <header>
-<div class="logo">TradingPro</div>
+<div class="logo">TradingPro 2.0</div>
 <div class="status" id="connection">● Подключение...</div>
 </header>
 
 <main>
 <section class="panel">
-<h2>Рынок Binance Spot</h2>
+<h2>Binance Spot · Рынок</h2>
 <div class="controls">
-<input id="search" placeholder="Поиск монеты: BTC, ETH..." style="flex:1;min-width:150px">
+<input id="search" placeholder="Поиск монеты..." style="flex:1">
 <select id="symbol"></select>
 <select id="timeframe">
 <option value="1m">1 мин</option>
@@ -69,259 +72,371 @@ header{padding:14px}
 </section>
 
 <section class="panel">
-<h2>График цены</h2>
+<h2>График японских свечей</h2>
 <div class="controls" style="margin-bottom:12px">
 <button class="active" id="ema20">EMA 20</button>
 <button class="active" id="ema50">EMA 50</button>
 <button class="active" id="ema200">EMA 200</button>
 <button id="refresh">Обновить</button>
 </div>
-<div id="chart"></div>
+<div id="chart" class="chart"></div>
+</section>
+
+<section class="panel">
+<h2>Объём торгов · Volume</h2>
+<div id="volumeChart" class="smallchart"></div>
+</section>
+
+<section class="panel">
+<h2>RSI · Relative Strength Index (14)</h2>
+<div id="rsiChart" class="smallchart"></div>
+<div id="rsiValue" class="muted">Ожидание данных...</div>
+</section>
+
+<section class="panel">
+<h2>MACD · 12 / 26 / 9</h2>
+<div id="macdChart" class="smallchart"></div>
+<div id="macdValue" class="muted">Ожидание данных...</div>
 </section>
 
 <section class="panel">
 <h2>Рыночные показатели</h2>
 <div class="stats">
 <div class="stat"><small>Последняя цена</small><strong id="last">—</strong></div>
-<div class="stat"><small>Максимум за 24 ч</small><strong id="high">—</strong></div>
-<div class="stat"><small>Минимум за 24 ч</small><strong id="low">—</strong></div>
-<div class="stat"><small>Объём за 24 ч</small><strong id="volume">—</strong></div>
+<div class="stat"><small>Максимум 24 ч</small><strong id="high">—</strong></div>
+<div class="stat"><small>Минимум 24 ч</small><strong id="low">—</strong></div>
+<div class="stat"><small>Объём 24 ч</small><strong id="volume24">—</strong></div>
 </div>
+</section>
+
+<section class="panel">
+<h2>Комплексный анализ рынка</h2>
+<div class="signal" id="signal">Ожидание анализа...</div>
+<div class="score" id="score">—</div>
+<div class="muted" id="scoreText">Согласованность показаний индикаторов</div>
+<div id="analysisDetails" class="muted" style="margin-top:12px"></div>
+<p class="muted">BUY / SELL / HOLD — аналитические сигналы, а не гарантия прибыли.</p>
 </section>
 
 <div class="grid">
 <section class="panel">
 <h2>Калькулятор прибыли</h2>
 <div class="controls">
-<input id="investment" type="number" placeholder="Сумма вложения" value="100">
-<input id="buy" type="number" placeholder="Цена покупки" value="100">
-<input id="sell" type="number" placeholder="Цена продажи" value="110">
+<input id="investment" type="number" placeholder="Вложение" value="100">
+<input id="buy" type="number" placeholder="Покупка" value="100">
+<input id="sell" type="number" placeholder="Продажа" value="110">
 <input id="fee" type="number" placeholder="Комиссия %" value="0.1">
 </div>
 <button id="calculate" style="margin-top:12px">Рассчитать</button>
-<div class="result" id="profit">Результат: —</div>
-<div id="profitPercent" class="status"></div>
+<div id="profit" class="result">Результат: —</div>
+<div id="profitPercent" class="muted"></div>
 </section>
 
 <section class="panel">
-<h2>Управление риском</h2>
+<h2>Калькулятор риска</h2>
 <div class="controls">
-<input id="balance" type="number" placeholder="Баланс" value="1000">
-<input id="risk" type="number" placeholder="Риск %" value="1">
-<input id="entry" type="number" placeholder="Цена входа" value="100">
-<input id="stop" type="number" placeholder="Стоп-лосс" value="95">
+<input id="balance" type="number" value="1000" placeholder="Баланс">
+<input id="risk" type="number" value="1" placeholder="Риск %">
+<input id="entry" type="number" value="100" placeholder="Вход">
+<input id="stop" type="number" value="95" placeholder="Стоп-лосс">
 </div>
-<button id="riskCalculate" style="margin-top:12px">Рассчитать риск</button>
-<div class="result" id="riskResult">Риск: —</div>
-<div id="riskDetails" class="status"></div>
+<button id="riskCalculate" style="margin-top:12px">Рассчитать</button>
+<div id="riskResult" class="result">Риск: —</div>
+<div id="riskDetails" class="muted"></div>
 </section>
 </div>
-
-<section class="panel">
-<h2>Торговые сигналы EMA</h2>
-<div id="signals">Загрузка анализа...</div>
-<p class="status">Сигналы основаны только на положении EMA. Это не гарантия движения цены.</p>
-</section>
-
 </main>
-<footer>TradingPro · Информационный терминал · Данные Binance</footer>
+
+<footer>TradingPro 2.0 · Market Analysis · Binance Data</footer>
 
 <script>
 const API='https://api.binance.com';
-let chart,candleSeries,ema20Series,ema50Series,ema200Series;
-let candles=[],allSymbols=[],socket=null,tickerSocket=null;
-let currentSymbol='BTCUSDT';
-let currentInterval='1h';
+let candles=[],allSymbols=[],socket=null;
+let currentSymbol='BTCUSDT',currentInterval='1h';
 let showEMA={20:true,50:true,200:true};
-let resizeObserver;
+let charts={},series={};
 
 const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:8}):'—';
 
-function format(n){
- if(!Number.isFinite(n))return '—';
- return n.toLocaleString('en-US',{maximumFractionDigits:8});
-}
-
-function setConnection(ok,msg){
- $('connection').textContent=(ok?'● ':'● ')+msg;
+function status(ok,msg){
+ $('connection').textContent='● '+msg;
  $('connection').style.color=ok?'#39d6a2':'#ff657b';
 }
 
-function initChart(){
- const el=$('chart');
- chart=LightweightCharts.createChart(el,{
-  width:el.clientWidth,
-  height:440,
+function createChart(id,height){
+ const el=$(id);
+ const c=LightweightCharts.createChart(el,{
+  width:el.clientWidth,height,
   layout:{background:{color:'#121c30'},textColor:'#aebbd0'},
   grid:{vertLines:{color:'#202d43'},horzLines:{color:'#202d43'}},
   rightPriceScale:{borderColor:'#344968'},
-  timeScale:{borderColor:'#344968',timeVisible:true,secondsVisible:false},
+  timeScale:{borderColor:'#344968',timeVisible:true},
   crosshair:{mode:0}
  });
- candleSeries=chart.addCandlestickSeries({
+ new ResizeObserver(()=>c.applyOptions({width:el.clientWidth})).observe(el);
+ return c;
+}
+
+function init(){
+ charts.price=createChart('chart',350);
+ series.candle=charts.price.addCandlestickSeries({
   upColor:'#27c99a',downColor:'#f05e76',
   borderUpColor:'#27c99a',borderDownColor:'#f05e76',
   wickUpColor:'#27c99a',wickDownColor:'#f05e76'
  });
- ema20Series=chart.addLineSeries({color:'#f4c542',lineWidth:2});
- ema50Series=chart.addLineSeries({color:'#49a9ff',lineWidth:2});
- ema200Series=chart.addLineSeries({color:'#c28aff',lineWidth:2});
+ series.e20=charts.price.addLineSeries({color:'#f4c542',lineWidth:2});
+ series.e50=charts.price.addLineSeries({color:'#49a9ff',lineWidth:2});
+ series.e200=charts.price.addLineSeries({color:'#c28aff',lineWidth:2});
 
- if(resizeObserver)resizeObserver.disconnect();
- resizeObserver=new ResizeObserver(()=>{
-  chart.applyOptions({width:el.clientWidth});
+ charts.volume=createChart('volumeChart',190);
+ series.volume=charts.volume.addHistogramSeries({
+  priceFormat:{type:'volume'},priceScaleId:''
  });
- resizeObserver.observe(el);
+ charts.volume.priceScale('').applyOptions({
+  scaleMargins:{top:0.1,bottom:0}
+ });
+
+ charts.rsi=createChart('rsiChart',190);
+ series.rsi=charts.rsi.addLineSeries({color:'#bd8cff',lineWidth:2});
+ charts.rsi.applyOptions({rightPriceScale:{autoScale:false,scaleMargins:{top:0.05,bottom:0.05}}});
+ series.rsi.createPriceLine({price:70,color:'#ff657b',lineStyle:2,title:'70'});
+ series.rsi.createPriceLine({price:30,color:'#39d6a2',lineStyle:2,title:'30'});
+
+ charts.macd=createChart('macdChart',190);
+ series.macd=charts.macd.addLineSeries({color:'#49a9ff',lineWidth:2});
+ series.signal=charts.macd.addLineSeries({color:'#f4c542',lineWidth:2});
+ series.hist=charts.macd.addHistogramSeries({priceFormat:{type:'price',precision:6}});
 }
 
-function ema(values,period){
- let result=[];
- if(values.length<period)return result;
+function EMA(values,period){
+ let out=[];
+ if(values.length<period)return out;
  let sum=0;
  for(let i=0;i<period;i++)sum+=values[i];
- let previous=sum/period;
- result.push({time:candles[period-1].time,value:previous});
+ let prev=sum/period;
+ out.push({time:candles[period-1].time,value:prev});
  const k=2/(period+1);
  for(let i=period;i<values.length;i++){
-  previous=values[i]*k+previous*(1-k);
-  result.push({time:candles[i].time,value:previous});
+  prev=values[i]*k+prev*(1-k);
+  out.push({time:candles[i].time,value:prev});
  }
- return result;
+ return out;
+}
+
+function RSI(values,period=14){
+ let out=[];
+ if(values.length<=period)return out;
+ let gain=0,loss=0;
+ for(let i=1;i<=period;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ let avgG=gain/period,avgL=loss/period;
+ out.push({time:candles[period].time,value:avgL===0?100:100-100/(1+avgG/avgL)});
+ for(let i=period+1;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  avgG=(avgG*(period-1)+Math.max(d,0))/period;
+  avgL=(avgL*(period-1)+Math.max(-d,0))/period;
+  let value=avgL===0?100:100-100/(1+avgG/avgL);
+  out.push({time:candles[i].time,value});
+ }
+ return out;
+}
+
+function MACD(values){
+ const fast=EMA(values,12),slow=EMA(values,26);
+ const map=new Map(fast.map(x=>[x.time,x.value]));
+ const line=slow.map(x=>({time:x.time,value:map.get(x.time)-x.value}));
+ const raw=line.map(x=>x.value);
+ const sig=[];
+ if(raw.length>=9){
+  let prev=raw.slice(0,9).reduce((a,b)=>a+b,0)/9;
+  sig.push({time:line[8].time,value:prev});
+  const k=2/10;
+  for(let i=9;i<raw.length;i++){
+   prev=raw[i]*k+prev*(1-k);
+   sig.push({time:line[i].time,value:prev});
+  }
+ }
+ const signalMap=new Map(sig.map(x=>[x.time,x.value]));
+ const hist=line.filter(x=>signalMap.has(x.time)).map(x=>({
+  time:x.time,value:x.value-signalMap.get(x.time),
+  color:x.value>=signalMap.get(x.time)?'#27c99a':'#f05e76'
+ }));
+ return {line:line.slice(-sig.length),sig,hist};
+}
+
+function analyze(){
+ if(candles.length<200){
+  $('signal').textContent='Недостаточно данных для анализа';
+  $('score').textContent='—';
+  return;
+ }
+ const closes=candles.map(c=>c.close);
+ const e20=EMA(closes,20).at(-1).value;
+ const e50=EMA(closes,50).at(-1).value;
+ const e200=EMA(closes,200).at(-1).value;
+ const rsi=RSI(closes).at(-1).value;
+ const macd=MACD(closes);
+ const m=macd.line.at(-1).value;
+ const s=macd.sig.at(-1).value;
+ const h=macd.hist.at(-1).value;
+ const price=closes.at(-1);
+
+ let votes=[];
+ votes.push(price>e200?1:-1);
+ votes.push(e20>e50?1:-1);
+ votes.push(rsi<30?1:rsi>70?-1:0);
+ votes.push(m>s?1:-1);
+ votes.push(h>0?1:-1);
+
+ const positive=votes.filter(x=>x===1).length;
+ const negative=votes.filter(x=>x===-1).length;
+ const neutral=votes.filter(x=>x===0).length;
+ const total=votes.length;
+ const score=Math.round(Math.max(positive,negative)/total*100);
+ let signal='HOLD';
+ if(positive>=4)signal='BUY';
+ else if(negative>=4)signal='SELL';
+
+ $('signal').textContent=signal;
+ $('signal').className='signal '+(signal==='BUY'?'green':signal==='SELL'?'red':'');
+ $('score').textContent=score+'%';
+ $('scoreText').textContent='Совпадение индикаторов: '+Math.max(positive,negative)+' из '+total;
+ $('analysisDetails').innerHTML=
+  'Цена vs EMA 200: '+(price>e200?'Выше':'Ниже')+
+  '<br>EMA 20 / 50: '+(e20>e50?'Бычье пересечение':'Медвежье расположение')+
+  '<br>RSI: '+rsi.toFixed(2)+
+  (rsi>70?' · Перекупленность':rsi<30?' · Перепроданность':' · Нейтральная зона')+
+  '<br>MACD: '+(m>s?'Положительный импульс':'Отрицательный импульс')+
+  '<br>Нейтральных показаний: '+neutral;
 }
 
 function updateIndicators(){
- const closes=candles.map(c=>c.close);
- if(showEMA[20])ema20Series.setData(ema(closes,20));
- else ema20Series.setData([]);
- if(showEMA[50])ema50Series.setData(ema(closes,50));
- else ema50Series.setData([]);
- if(showEMA[200])ema200Series.setData(ema(closes,200));
- else ema200Series.setData([]);
- updateSignals();
-}
+ const close=candles.map(c=>c.close);
+ const e20=EMA(close,20),e50=EMA(close,50),e200=EMA(close,200);
+ series.e20.setData(showEMA[20]?e20:[]);
+ series.e50.setData(showEMA[50]?e50:[]);
+ series.e200.setData(showEMA[200]?e200:[]);
 
-function updateSignals(){
- if(candles.length<200){
-  $('signals').textContent='Недостаточно свечей для полного анализа EMA 200.';
-  return;
- }
- const e20=ema(candles.map(c=>c.close),20).at(-1).value;
- const e50=ema(candles.map(c=>c.close),50).at(-1).value;
- const e200=ema(candles.map(c=>c.close),200).at(-1).value;
- const price=candles.at(-1).close;
- let message='Нейтральная ситуация';
- if(price>e20&&e20>e50&&e50>e200)
-  message='Восходящая структура: цена выше EMA 20, 50 и 200.';
- else if(price<e20&&e20<e50&&e50<e200)
-  message='Нисходящая структура: цена ниже EMA 20, 50 и 200.';
- $('signals').textContent=message;
+ const rsi=RSI(close);
+ series.rsi.setData(rsi);
+ $('rsiValue').textContent=rsi.length?'Текущее RSI: '+rsi.at(-1).value.toFixed(2):'Недостаточно данных';
+
+ const m=MACD(close);
+ series.macd.setData(m.line);
+ series.signal.setData(m.sig);
+ series.hist.setData(m.hist);
+ $('macdValue').textContent=m.hist.length?
+  'MACD: '+m.line.at(-1).value.toFixed(6)+' · Signal: '+m.sig.at(-1).value.toFixed(6):
+  'Недостаточно данных';
+
+ series.volume.setData(candles.map(c=>({
+  time:c.time,value:c.volume,
+  color:c.close>=c.open?'#27c99a':'#f05e76'
+ })));
+ analyze();
 }
 
 async function loadSymbols(){
  try{
   const r=await fetch(API+'/api/v3/exchangeInfo');
-  if(!r.ok)throw Error('Ошибка Binance');
-  const data=await r.json();
-  allSymbols=data.symbols.filter(s=>
-   s.status==='TRADING'&&
-   s.quoteAsset==='USDT'&&
-   s.isSpotTradingAllowed!==false
-  ).map(s=>s.symbol).sort();
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  allSymbols=d.symbols.filter(s=>s.status==='TRADING'&&s.quoteAsset==='USDT'&&s.isSpotTradingAllowed!==false).map(s=>s.symbol).sort();
   renderSymbols();
-  setConnection(true,'Binance подключён');
- }catch(e){
-  setConnection(false,'Ошибка списка пар');
-  console.error(e);
- }
+  status(true,'Binance подключён');
+ }catch(e){status(false,'Ошибка Binance');}
 }
 
 function renderSymbols(){
- const query=$('search').value.toUpperCase().trim();
- const list=allSymbols.filter(s=>s.includes(query));
+ const q=$('search').value.toUpperCase().trim();
+ const list=allSymbols.filter(s=>s.includes(q));
  const select=$('symbol');
  select.innerHTML='';
  list.forEach(s=>{
-  const option=document.createElement('option');
-  option.value=s;
-  option.textContent=s;
-  select.appendChild(option);
+  const o=document.createElement('option');
+  o.value=s;o.textContent=s;select.appendChild(o);
  });
  if(list.includes(currentSymbol))select.value=currentSymbol;
  else if(list.length){
-  currentSymbol=list[0];
-  select.value=currentSymbol;
-  loadMarket();
- }
-}
-
-async function loadMarket(){
- if(!currentSymbol)return;
- try{
-  const r=await fetch(`${API}/api/v3/klines?symbol=${currentSymbol}&interval=${currentInterval}&limit=500`);
-  if(!r.ok)throw Error('Не удалось получить свечи');
-  const data=await r.json();
-  candles=data.map(k=>({
-   time:Math.floor(k[0]/1000),
-   open:+k[1],high:+k[2],low:+k[3],close:+k[4]
-  }));
-  candleSeries.setData(candles);
-  updateIndicators();
-  chart.timeScale().fitContent();
-  await loadTicker();
-  connectSocket();
- }catch(e){
-  setConnection(false,'Ошибка загрузки графика');
-  console.error(e);
+  currentSymbol=list[0];select.value=currentSymbol;loadMarket();
  }
 }
 
 async function loadTicker(){
  try{
-  const r=await fetch(`${API}/api/v3/ticker/24hr?symbol=${currentSymbol}`);
-  if(!r.ok)throw Error('Ticker error');
+  const r=await fetch(API+'/api/v3/ticker/24hr?symbol='+currentSymbol);
+  if(!r.ok)throw Error();
   const t=await r.json();
-  $('price').textContent=format(+t.lastPrice);
+  $('price').textContent=fmt(+t.lastPrice);
   $('change').textContent=(+t.priceChangePercent).toFixed(2)+'% за 24 часа';
-  $('change').className=(+t.priceChangePercent>=0?'green':'red');
-  $('last').textContent=format(+t.lastPrice);
-  $('high').textContent=format(+t.highPrice);
-  $('low').textContent=format(+t.lowPrice);
-  $('volume').textContent=format(+t.volume);
+  $('change').className=+t.priceChangePercent>=0?'green':'red';
+  $('last').textContent=fmt(+t.lastPrice);
+  $('high').textContent=fmt(+t.highPrice);
+  $('low').textContent=fmt(+t.lowPrice);
+  $('volume24').textContent=fmt(+t.volume);
  }catch(e){console.error(e);}
 }
 
-function connectSocket(){
+async function loadMarket(){
  if(socket){socket.close();socket=null;}
- const stream=`${currentSymbol.toLowerCase()}@kline_${currentInterval}`;
- socket=new WebSocket(`wss://stream.binance.com:9443/ws/${stream}`);
- socket.onopen=()=>setConnection(true,'Binance · Live');
- socket.onmessage=event=>{
-  const msg=JSON.parse(event.data);
-  const k=msg.k;
-  const candle={
-   time:Math.floor(k.t/1000),
-   open:+k.o,high:+k.h,low:+k.l,close:+k.c
+ try{
+  const url=API+'/api/v3/klines?symbol='+currentSymbol+'&interval='+currentInterval+'&limit=500';
+  const r=await fetch(url);
+  if(!r.ok)throw Error('Свечи недоступны');
+  const data=await r.json();
+  candles=data.map(k=>({
+   time:Math.floor(k[0]/1000),
+   open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]
+  }));
+  series.candle.setData(candles);
+  updateIndicators();
+  charts.price.timeScale().fitContent();
+  charts.volume.timeScale().fitContent();
+  charts.rsi.timeScale().fitContent();
+  charts.macd.timeScale().fitContent();
+  await loadTicker();
+  connectSocket();
+ }catch(e){
+  status(false,'Ошибка загрузки данных');
+  console.error(e);
+ }
+}
+
+function connectSocket(){
+ if(socket)socket.close();
+ const stream=currentSymbol.toLowerCase()+'@kline_'+currentInterval;
+ socket=new WebSocket('wss://stream.binance.com:9443/ws/'+stream);
+ socket.onopen=()=>status(true,'Binance · Live');
+ socket.onerror=()=>status(false,'Проблема соединения');
+ socket.onmessage=e=>{
+  const k=JSON.parse(e.data).k;
+  const c={
+   time:Math.floor(k.t/1000),open:+k.o,
+   high:+k.h,low:+k.l,close:+k.c,volume:+k.v
   };
   const last=candles.at(-1);
-  if(last&&last.time===candle.time)candles[candles.length-1]=candle;
-  else candles.push(candle);
-  candleSeries.update(candle);
+  if(last&&last.time===c.time)candles[candles.length-1]=c;
+  else candles.push(c);
+  series.candle.update(c);
   updateIndicators();
-  $('price').textContent=format(candle.close);
-  $('last').textContent=format(candle.close);
+  $('price').textContent=fmt(c.close);
+  $('last').textContent=fmt(c.close);
+  series.volume.update({
+   time:c.time,value:c.volume,
+   color:c.close>=c.open?'#27c99a':'#f05e76'
+  });
  };
- socket.onerror=()=>setConnection(false,'Проблема соединения');
- socket.onclose=()=>{};
 }
 
 $('search').addEventListener('input',renderSymbols);
 $('symbol').addEventListener('change',()=>{
- currentSymbol=$('symbol').value;
- loadMarket();
+ currentSymbol=$('symbol').value;loadMarket();
 });
 $('timeframe').addEventListener('change',()=>{
- currentInterval=$('timeframe').value;
- loadMarket();
+ currentInterval=$('timeframe').value;loadMarket();
 });
 $('refresh').addEventListener('click',loadMarket);
 
@@ -339,42 +454,33 @@ $('calculate').addEventListener('click',()=>{
  const sell=+$('sell').value;
  const fee=+$('fee').value;
  if(amount<=0||buy<=0||sell<=0||fee<0){
-  $('profit').textContent='Проверь введённые данные';
-  return;
+  $('profit').textContent='Проверь данные';return;
  }
- const quantity=amount/buy;
- const gross=quantity*sell-amount;
- const costs=(amount+quantity*sell)*fee/100;
- const net=gross-costs;
- const percent=net/amount*100;
- $('profit').textContent='Прибыль: '+format(net);
+ const qty=amount/buy;
+ const net=qty*sell-amount-(amount+qty*sell)*fee/100;
+ $('profit').textContent='Прибыль: '+fmt(net);
  $('profit').className='result '+(net>=0?'green':'red');
- $('profitPercent').textContent='Доходность после комиссии: '+percent.toFixed(2)+'%';
+ $('profitPercent').textContent='Доходность: '+(net/amount*100).toFixed(2)+'% после комиссии';
 });
 
 $('riskCalculate').addEventListener('click',()=>{
- const balance=+$('balance').value;
- const risk=+$('risk').value;
- const entry=+$('entry').value;
- const stop=+$('stop').value;
- if(balance<=0||risk<=0||risk>100||entry<=0||stop<=0||entry===stop){
-  $('riskResult').textContent='Проверь введённые данные';
-  return;
+ const b=+$('balance').value,r=+$('risk').value;
+ const entry=+$('entry').value,stop=+$('stop').value;
+ if(b<=0||r<=0||r>100||entry<=0||stop<=0||entry===stop){
+  $('riskResult').textContent='Проверь данные';return;
  }
- const maxLoss=balance*risk/100;
+ const loss=b*r/100;
  const distance=Math.abs(entry-stop)/entry;
- const position=maxLoss/distance;
- const quantity=position/entry;
- $('riskResult').textContent='Допустимый убыток: '+format(maxLoss);
- $('riskDetails').textContent='Размер позиции: '+format(position)+' USDT · Количество монет: '+format(quantity);
+ const position=loss/distance;
+ $('riskResult').textContent='Допустимый убыток: '+fmt(loss);
+ $('riskDetails').textContent='Размер позиции: '+fmt(position)+' USDT · Количество: '+fmt(position/entry);
 });
 
 async function start(){
- initChart();
+ init();
  await loadSymbols();
  if(allSymbols.includes('BTCUSDT')){
-  currentSymbol='BTCUSDT';
-  $('symbol').value='BTCUSDT';
+  currentSymbol='BTCUSDT';$('symbol').value=currentSymbol;
  }
  await loadMarket();
 }
