@@ -365,6 +365,7 @@ function analyze(){
   '<br>Нейтральных показаний: '+neutral;
 }  
 
+
 function runBacktest(){
  const balanceStart=+$('btBalance').value;
  const fee=+$('btFee').value/100;
@@ -385,6 +386,26 @@ function runBacktest(){
  let maxDrawdown=0;
  let position=null;
  let wins=0,losses=0,trades=0;
+ let historyTrades=[];
+
+ function closePosition(price){
+  const proceeds=position.qty*price*(1-fee);
+  const profit=proceeds-position.cost;
+
+  balance+=proceeds;
+  trades++;
+
+  if(profit>0)wins++;
+  else losses++;
+
+  historyTrades.push({
+   buy:position.buyPrice,
+   sell:price,
+   profit:profit
+  });
+
+  position=null;
+ }
 
  for(let i=200;i<candles.length;i++){
   const history=candles.slice(0,i+1);
@@ -419,34 +440,29 @@ function runBacktest(){
   if(signal==='BUY'&&!position){
    const amount=balance*allocation;
    const qty=(amount*(1-fee))/price;
-   position={qty,buyPrice:price,cost:amount};
+
+   position={
+    qty:qty,
+    buyPrice:price,
+    cost:amount
+   };
+
    balance-=amount;
   }
 
   else if(signal==='SELL'&&position){
-   const proceeds=position.qty*price*(1-fee);
-   const profit=proceeds-position.cost;
-   balance+=proceeds;
-   trades++;
-   if(profit>0)wins++;
-   else losses++;
-   position=null;
+   closePosition(price);
   }
 
   const equity=balance+(position?position.qty*price:0);
   peak=Math.max(peak,equity);
+
   const drawdown=(peak-equity)/peak*100;
   maxDrawdown=Math.max(maxDrawdown,drawdown);
  }
 
  if(position){
-  const lastPrice=candles.at(-1).close;
-  const proceeds=position.qty*lastPrice*(1-fee);
-  const profit=proceeds-position.cost;
-  balance+=proceeds;
-  trades++;
-  if(profit>0)wins++;
-  else losses++;
+  closePosition(candles.at(-1).close);
  }
 
  const net=balance-balanceStart;
@@ -454,15 +470,45 @@ function runBacktest(){
 
  $('btTrades').textContent=trades;
  $('btWinRate').textContent=winRate.toFixed(2)+'%';
- $('btProfit').textContent=(net>=0?'+':'')+net.toFixed(2)+' USDT';
- $('btProfit').style.color=net>=0?'#39d6a2':'#ff657b';
- $('btDrawdown').textContent=maxDrawdown.toFixed(2)+'%';
- $('btStatus').textContent='Тест завершён · '+currentSymbol+' · '+currentInterval;
+
+ $('btProfit').textContent=
+  (net>=0?'+':'')+net.toFixed(2)+' USDT';
+
+ $('btProfit').style.color=
+  net>=0?'#39d6a2':'#ff657b';
+
+ $('btDrawdown').textContent=
+  maxDrawdown.toFixed(2)+'%';
+
+ $('btStatus').textContent=
+  'Тест завершён · '+currentSymbol+' · '+currentInterval;
+
  $('btDetails').textContent=
-  'Прибыльных: '+wins+' · Убыточных: '+losses+
+  'Прибыльных: '+wins+
+  ' · Убыточных: '+losses+
   ' · Начальный баланс: '+balanceStart.toFixed(2)+
   ' USDT · Конечный баланс: '+balance.toFixed(2)+' USDT';
+
+ const table=$('btHistory');
+
+ if(historyTrades.length===0){
+  table.innerHTML=
+   '<tr><td colspan="4">Сделок не найдено</td></tr>';
+  return;
+ }
+
+ table.innerHTML=historyTrades.map((trade,i)=>`
+  <tr>
+   <td>${i+1}</td>
+   <td>${fmt(trade.buy)}</td>
+   <td>${fmt(trade.sell)}</td>
+   <td style="color:${trade.profit>=0?'#39d6a2':'#ff657b'}">
+    ${trade.profit>=0?'+':''}${trade.profit.toFixed(4)} USDT
+   </td>
+  </tr>
+ `).join('');
 }
+
 
  function updateIndicators(){
  const close=candles.map(c=>c.close);
