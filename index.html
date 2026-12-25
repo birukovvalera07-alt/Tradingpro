@@ -1236,13 +1236,14 @@ $('riskCalculate').addEventListener('click',()=>{
  const position=loss/distance;
 
  $('riskResult').textContent=
-  'Допустимый убыток: '+fmt(loss);
+  'Допустимый убыток: '+
+  convertPrice(loss)+' '+$('currency').value;
 
  $('riskDetails').textContent=
-  'Размер позиции: '+fmt(position)+
-  ' USDT · Количество: '+fmt(position/entry);
+  'Размер позиции: '+
+  convertPrice(position)+' '+$('currency').value+
+  ' · Количество: '+fmt(position/entry);
 });
-
 async function start(){
  init();
 
