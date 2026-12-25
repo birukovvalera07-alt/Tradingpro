@@ -387,7 +387,16 @@ const API='https://api.binance.com';
 
 let candles=[],allSymbols=[],socket=null;
 let currentSymbol='BTCUSDT',currentInterval='1h';
-let showEMA={20:true,50:true,200:true};
+let exchangeRates={
+ USDT:1,
+ USD:1,
+ KZT:null,
+ EUR:null,
+ RUB:null
+};
+
+let ratesUpdatedAt=null;
+ let showEMA={20:true,50:true,200:true};
 let charts={},series={};
 
 const $=id=>document.getElementById(id);
@@ -433,6 +442,37 @@ themeToggle.addEventListener('click',()=>{
 const fmt=n=>Number.isFinite(n)
  ?n.toLocaleString('en-US',{maximumFractionDigits:8})
  :'—';
+
+async function loadExchangeRates(){
+ try{
+  const response=await fetch('https://open.er-api.com/v6/latest/USD');
+
+  if(!response.ok)throw Error('Ошибка загрузки');
+
+  const data=await response.json();
+
+  if(data.result!=='success')throw Error('Курсы недоступны');
+
+  exchangeRates={
+   USDT:1,
+   USD:1,
+   KZT:data.rates.KZT,
+   EUR:data.rates.EUR,
+   RUB:data.rates.RUB
+  };
+
+  ratesUpdatedAt=new Date();
+
+  $('currencyStatus').textContent=
+   'Курсы валют обновлены: '+
+   ratesUpdatedAt.toLocaleString('ru-RU');
+
+ }catch(error){
+  $('currencyStatus').textContent=
+   'Не удалось загрузить курсы валют';
+  console.error(error);
+ }
+}
 
 function status(ok,msg){
  $('connection').textContent='● '+msg;
