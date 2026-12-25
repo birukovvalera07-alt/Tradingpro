@@ -258,6 +258,21 @@ let showEMA={20:true,50:true,200:true};
 let charts={},series={};
 
 const $=id=>document.getElementById(id);
+const themeToggle=$('themeToggle');
+
+function applyTheme(theme){
+ document.body.classList.toggle('light',theme==='light');
+ themeToggle.textContent=theme==='light'?'Тёмная тема':'Светлая тема';
+ localStorage.setItem('tradingpro-theme',theme);
+}
+
+const savedTheme=localStorage.getItem('tradingpro-theme')||'dark';
+applyTheme(savedTheme);
+
+themeToggle.addEventListener('click',()=>{
+ const nextTheme=document.body.classList.contains('light')?'dark':'light';
+ applyTheme(nextTheme);
+});
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:8}):'—';
 
 function status(ok,msg){
