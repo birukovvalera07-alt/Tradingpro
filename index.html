@@ -69,7 +69,7 @@ button:hover{border-color:#56d6bd}
 .smallchart{height:190px;width:100%}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:var(--stat);border:1px solid var(--border);padding:13px;border-radius:8px;min-width:0}
-.stat small{display:block;color:#9eacc3;margin-bottom:8px}
+.stat small{display:block;color:var(--muted);margin-bottom:8px}
 .stat strong{overflow-wrap:anywhere;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .result{font-size:19px;font-weight:bold;margin-top:14px}
@@ -283,11 +283,25 @@ function status(ok,msg){
 function createChart(id,height){
  const el=$(id);
  const c=LightweightCharts.createChart(el,{
-  width:el.clientWidth,height,
-  layout:{background:{color:'#121c30'},textColor:'#aebbd0'},
-  grid:{vertLines:{color:'#202d43'},horzLines:{color:'#202d43'}},
-  rightPriceScale:{borderColor:'#344968'},
-  timeScale:{borderColor:'#344968',timeVisible:true},
+  width:el.clientWidth,
+  height,
+  layout:{
+   background:{
+    color:getComputedStyle(document.body).getPropertyValue('--panel').trim()
+   },
+   textColor:getComputedStyle(document.body).getPropertyValue('--text').trim()
+  },
+  grid:{
+   vertLines:{color:getComputedStyle(document.body).getPropertyValue('--border').trim()},
+   horzLines:{color:getComputedStyle(document.body).getPropertyValue('--border').trim()}
+  },
+  rightPriceScale:{
+   borderColor:getComputedStyle(document.body).getPropertyValue('--border').trim()
+  },
+  timeScale:{
+   borderColor:getComputedStyle(document.body).getPropertyValue('--border').trim(),
+   timeVisible:true
+  },
   crosshair:{mode:0}
  });
  new ResizeObserver(()=>c.applyOptions({width:el.clientWidth})).observe(el);
