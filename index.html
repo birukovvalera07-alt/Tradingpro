@@ -1015,6 +1015,15 @@ function renderSymbols(){
  }
 }
 
+function convertPrice(value){
+ const currency=$('currency').value;
+ const rate=exchangeRates[currency];
+
+ if(!Number.isFinite(rate))return '—';
+
+ return fmt(value*rate);
+}
+
 async function loadTicker(){
  try{
   const r=await fetch(
@@ -1025,7 +1034,7 @@ async function loadTicker(){
 
   const t=await r.json();
 
-  $('price').textContent=fmt(+t.lastPrice);
+  $('price').textContent=convertPrice(+t.lastPrice);
 
   $('change').textContent=
    (+t.priceChangePercent).toFixed(2)+'% за 24 часа';
@@ -1033,15 +1042,17 @@ async function loadTicker(){
   $('change').className=
    +t.priceChangePercent>=0?'green':'red';
 
-  $('last').textContent=fmt(+t.lastPrice);
-  $('high').textContent=fmt(+t.highPrice);
-  $('low').textContent=fmt(+t.lowPrice);
+  $('last').textContent=convertPrice(+t.lastPrice);
+  $('high').textContent=convertPrice(+t.highPrice);
+  $('low').textContent=convertPrice(+t.lowPrice);
   $('volume24').textContent=fmt(+t.volume);
 
  }catch(e){
   console.error(e);
  }
 }
+
+$('currency').addEventListener('change',loadTicker);
 
 async function loadMarket(){
  if(socket){
