@@ -1227,6 +1227,10 @@ $('riskCalculate').addEventListener('click',()=>{
 async function start(){
  init();
 
+ await loadExchangeRates();
+
+ setInterval(loadExchangeRates,6*60*60*1000);
+
  await loadSymbols();
 
  if(allSymbols.includes('BTCUSDT')){
@@ -1236,7 +1240,6 @@ async function start(){
 
  await loadMarket();
 }
-
 start();
 </script>
 
