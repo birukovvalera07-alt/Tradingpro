@@ -1142,9 +1142,8 @@ function connectSocket(){
 
   updateIndicators();
 
-  $('price').textContent=fmt(c.close);
-  $('last').textContent=fmt(c.close);
-
+  $('price').textContent=convertPrice(c.close);
+$('last').textContent=convertPrice(c.close);
   series.volume.update({
    time:c.time,
    value:c.volume,
