@@ -1248,6 +1248,11 @@ async function start(){
 
  await loadExchangeRates();
 
+ const savedCurrency=localStorage.getItem('tradingpro-currency')||'USDT';
+ $('currency').value=exchangeRates[savedCurrency]!==undefined
+  ?savedCurrency
+  :'USDT';
+
  setInterval(loadExchangeRates,6*60*60*1000);
 
  await loadSymbols();
