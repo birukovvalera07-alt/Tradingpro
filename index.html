@@ -1052,7 +1052,16 @@ async function loadTicker(){
  }
 }
 
-$('currency').addEventListener('change',loadTicker);
+const savedCurrency=localStorage.getItem('tradingpro-currency')||'USDT';
+
+$('currency').value=exchangeRates[savedCurrency]!==undefined
+ ?savedCurrency
+ :'USDT';
+
+$('currency').addEventListener('change',()=>{
+ localStorage.setItem('tradingpro-currency',$('currency').value);
+ loadTicker();
+});
 
 async function loadMarket(){
  if(socket){
