@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>а
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -7,9 +7,52 @@
 <title>TradingPro 2.0</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+:root{
+ --bg:#0b1020;
+ --header:#111a2e;
+ --panel:#121c30;
+ --input:#1b2942;
+ --stat:#1a2740;
+ --text:#e8edf7;
+ --muted:#9eacc3;
+ --border:#263550;
+}
+
+body.light{
+ --bg:#f1f4f9;
+ --header:#ffffff;
+ --panel:#ffffff;
+ --input:#edf1f7;
+ --stat:#f3f6fb;
+ --text:#182338;
+ --muted:#64748b;
+ --border:#d5deea;
+:root{
+ --bg:#0b1020;
+ --header:#111a2e;
+ --panel:#121c30;
+ --input:#1b2942;
+ --stat:#1a2740;
+ --text:#e8edf7;
+ --muted:#9eacc3;
+ --border:#263550;
+}
+
+body.light{
+ --bg:#f1f4f9;
+ --header:#ffffff;
+ --panel:#ffffff;
+ --input:#edf1f7;
+ --stat:#f3f6fb;
+ --text:#182338;
+ --muted:#64748b;
+ --border:#d5deea;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#e8edf7;font-family:Arial,sans-serif}
-header{padding:18px 22px;background:#111a2e;border-bottom:1px solid #26334b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px 22px;background:var(--header);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .logo{font-size:25px;font-weight:bold;color:#56d6bd}
 .status{font-size:12px;color:#39d6a2}
 main{max-width:1450px;margin:auto;padding:16px}
