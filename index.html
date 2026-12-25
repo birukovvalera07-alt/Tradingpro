@@ -1203,7 +1203,8 @@ $('calculate').addEventListener('click',()=>{
  const net=
   qty*sell-amount-(amount+qty*sell)*fee/100;
 
- $('profit').textContent='Прибыль: '+fmt(net);
+ $('profit').textContent=
+  'Прибыль: '+convertPrice(net)+' '+$('currency').value;
 
  $('profit').className=
   'result '+(net>=0?'green':'red');
@@ -1212,7 +1213,6 @@ $('calculate').addEventListener('click',()=>{
   'Доходность: '+(net/amount*100).toFixed(2)+
   '% после комиссии';
 });
-
 $('riskCalculate').addEventListener('click',()=>{
  const b=+$('balance').value;
  const r=+$('risk').value;
