@@ -387,7 +387,7 @@ function applyTheme(theme){
  themeToggle.textContent=
   theme==='light'?'Тёмная тема':'Светлая тема';
 
- localStorage.setItem('tradingpro-theme',theme);
+localStorage.setItem('tradingpro-theme-v2',theme);
 
  const styles=getComputedStyle(document.body);
  const panel=styles.getPropertyValue('--panel').trim();
@@ -410,7 +410,7 @@ function applyTheme(theme){
  });
 }
 
-const savedTheme=localStorage.getItem('tradingpro-theme')||'dark';
+const savedTheme=localStorage.getItem('tradingpro-theme-v2')||'dark';
 applyTheme(savedTheme);
 
 themeToggle.addEventListener('click',()=>{
